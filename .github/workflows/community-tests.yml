@@ -5,6 +5,9 @@ on:
     branches: ["**"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   phpunit:
     runs-on: ubuntu-latest
@@ -12,7 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.2"
+          php-version: "8.5"
           extensions: pdo_sqlite, openssl, mbstring
+      - name: Verify Ed25519 support for the license server
+        run: |
+          php -r 'require "apps/license-server/src/Crypto.php"; IndependentMall\LicenseServer\Crypto::ed25519Type();'
       - run: composer install --no-interaction
       - run: vendor/bin/phpunit
